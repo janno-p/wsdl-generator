@@ -1,0 +1,10 @@
+﻿= TODO LIST =
+
+* Use central excel file from SVN. Leave opportunity for using local file instead.
+* Check if excel file is changed, notification, give choice to upgrade.
+* When reloading certain service, reload all the links it uses also.
+* Environment dependent service customization (in addition to excel).
+* Descriptions for customizations.
+* Improved UI. Links, customizations, etc.
+* Better error handling (in dialogs).
+* Better error messages.
