@@ -121,9 +121,6 @@
     <EmbeddedResource Include="Gui\ReloadServicesForm.resx">
       <DependentUpon>ReloadServicesForm.cs</DependentUpon>
     </EmbeddedResource>
-    <None Include="app.config">
-      <SubType>Designer</SubType>
-    </None>
     <Compile Include="Helper\SessionScopeWrapper.cs" />
     <Compile Include="Tasks\LoadServiceListTask.cs" />
     <Compile Include="Tasks\ReloadServicesTask.cs" />
@@ -181,15 +178,18 @@
       <SpecificVersion>False</SpecificVersion>
       <HintPath>..\Dependencies\NHibernate.ByteCode.Castle.dll</HintPath>
     </Reference>
-		<Reference Include="Oracle.DataAccess, Version=2.112.1.0, Culture=neutral, PublicKeyToken=89b483f429c47342">
-			<Private>False</Private>
-		</Reference>
+    <Reference Include="Oracle.DataAccess, Version=2.112.1.0, Culture=neutral, PublicKeyToken=89b483f429c47342">
+      <Private>False</Private>
+    </Reference>
     <Reference Include="System" />
     <Reference Include="System.configuration" />
     <Reference Include="System.Data" />
     <Reference Include="System.Drawing" />
     <Reference Include="System.Windows.Forms" />
     <Reference Include="System.Xml" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="App.config" />
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
   <!-- To modify your build process, add your task inside one of the targets below and uncomment it. 
