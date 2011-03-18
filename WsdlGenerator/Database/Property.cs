@@ -9,7 +9,7 @@ namespace WsdlGenerator.Database
     {
         private int? position;
 
-        [PrimaryKey("id")]
+        [PrimaryKey("id", SequenceName = "properties_sequence")]
         private int Id { get; set; }
 
         [Property("name", NotNull = true)]

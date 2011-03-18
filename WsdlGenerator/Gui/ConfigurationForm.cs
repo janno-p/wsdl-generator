@@ -22,7 +22,7 @@ namespace WsdlGenerator.Gui
             {
                 DataSource = new BindingList<Configuration>(
                     new List<Configuration>(
-                        Configuration.FindAll(Order.Asc("Name"))))
+                        Configuration.FindAll(Order.Asc("Name"), Restrictions.Eq("IsSystemValue", false))))
             };
 
             bindingSource.AddingNew += delegate(object sender, AddingNewEventArgs e)
@@ -79,7 +79,7 @@ namespace WsdlGenerator.Gui
             bindingSource.DataSource = new BindingList<Configuration>(
                 new List<Configuration>(
                     !string.IsNullOrEmpty(textBox1.Text)
-                        ? Configuration.FindAll(Order.Asc("Name"), Restrictions.Like("Name", string.Format("%{0}%", textBox1.Text)))
+                        ? Configuration.FindAll(Order.Asc("Name"), Restrictions.Eq("IsSystemValue", false), Restrictions.Like("Name", string.Format("%{0}%", textBox1.Text)))
                         : Configuration.FindAll(Order.Asc("Name"))
                     )
                 );

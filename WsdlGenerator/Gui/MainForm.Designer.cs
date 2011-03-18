@@ -52,6 +52,7 @@
             this.contentNameComboBox = new System.Windows.Forms.ComboBox();
             this.contentTypeComboBox = new System.Windows.Forms.ComboBox();
             this.textBox1 = new System.Windows.Forms.TextBox();
+            this.revisionLoader = new System.ComponentModel.BackgroundWorker();
             this.menuStrip.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.splitContainer1)).BeginInit();
             this.splitContainer1.Panel1.SuspendLayout();
@@ -233,9 +234,9 @@
             // 
             // structureTreeView
             // 
-            this.structureTreeView.Anchor = ((System.Windows.Forms.AnchorStyles)((((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom)
-                        | System.Windows.Forms.AnchorStyles.Left)
-                        | System.Windows.Forms.AnchorStyles.Right)));
+            this.structureTreeView.Anchor = ((System.Windows.Forms.AnchorStyles)((((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom) 
+            | System.Windows.Forms.AnchorStyles.Left) 
+            | System.Windows.Forms.AnchorStyles.Right)));
             this.structureTreeView.Location = new System.Drawing.Point(12, 66);
             this.structureTreeView.Name = "structureTreeView";
             this.structureTreeView.Size = new System.Drawing.Size(232, 449);
@@ -244,8 +245,8 @@
             // 
             // contentNameComboBox
             // 
-            this.contentNameComboBox.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left)
-                        | System.Windows.Forms.AnchorStyles.Right)));
+            this.contentNameComboBox.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
+            | System.Windows.Forms.AnchorStyles.Right)));
             this.contentNameComboBox.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
             this.contentNameComboBox.Enabled = false;
             this.contentNameComboBox.FormattingEnabled = true;
@@ -257,8 +258,8 @@
             // 
             // contentTypeComboBox
             // 
-            this.contentTypeComboBox.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left)
-                        | System.Windows.Forms.AnchorStyles.Right)));
+            this.contentTypeComboBox.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
+            | System.Windows.Forms.AnchorStyles.Right)));
             this.contentTypeComboBox.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
             this.contentTypeComboBox.FormattingEnabled = true;
             this.contentTypeComboBox.Location = new System.Drawing.Point(95, 12);
@@ -279,6 +280,10 @@
             this.textBox1.ScrollBars = System.Windows.Forms.ScrollBars.Vertical;
             this.textBox1.Size = new System.Drawing.Size(653, 556);
             this.textBox1.TabIndex = 0;
+            // 
+            // revisionLoader
+            // 
+            this.revisionLoader.DoWork += new System.ComponentModel.DoWorkEventHandler(this.GetCurrentRevisionNumber);
             // 
             // MainForm
             // 
@@ -329,5 +334,6 @@
         private System.Windows.Forms.ToolStripMenuItem exportOutputSQLToolStripMenuItem;
         private System.Windows.Forms.ToolStripMenuItem exportInputToSQLToolStripMenuItem;
         private System.Windows.Forms.ToolStripMenuItem exportAllToSQLToolStripMenuItem;
+        private System.ComponentModel.BackgroundWorker revisionLoader;
     }
 }

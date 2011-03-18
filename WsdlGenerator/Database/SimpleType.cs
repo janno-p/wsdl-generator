@@ -7,7 +7,7 @@ namespace WsdlGenerator.Database
     [ActiveRecord("simple_types")]
     public class SimpleType : ActiveRecordBase<SimpleType>
     {
-        [PrimaryKey("id")]
+        [PrimaryKey("id", SequenceName = "simple_types_sequence")]
         private int Id { get; set; }
 
         [Property("name", NotNull = true, Unique = true)]

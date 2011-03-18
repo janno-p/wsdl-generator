@@ -10,7 +10,7 @@ namespace WsdlGenerator.Database
     [ActiveRecord("webservices")]
     public class WebService : ActiveRecordBase<WebService>
     {
-        [PrimaryKey("id")]
+        [PrimaryKey("id", SequenceName = "webservices_sequence")]
         private int Id { get; set; }
 
         [Property("name", NotNull = true, Unique = true)]

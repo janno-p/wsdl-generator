@@ -9,7 +9,7 @@ namespace WsdlGenerator.Database
     [ActiveRecord("service_parameters")]
     public class ServiceParameter : ActiveRecordBase<ServiceParameter>
     {
-        [PrimaryKey("id")]
+        [PrimaryKey("id", SequenceName = "service_parameters_sequence")]
         private int Id { get; set; }
 
         [Property("name")]
@@ -56,7 +56,7 @@ namespace WsdlGenerator.Database
                 }
 
                 if (item.IsInput && pair.Item1 != null || !item.IsInput && pair.Item2 != null)
-                    throw new Exception("To much choices.. aargh...");
+                    throw new Exception("To many choices.. aargh...");
 
                 resultSet[item.Address] = new ServiceParameterPair(
                     item.IsInput ? item : pair.Item1,

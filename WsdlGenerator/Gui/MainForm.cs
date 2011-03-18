@@ -5,6 +5,8 @@ using System.IO;
 using System.Text;
 using System.Windows.Forms;
 using System.Xml;
+using SharpSvn;
+using WinControls;
 using WsdlGenerator.Database;
 using WsdlGenerator.Helper;
 
@@ -22,6 +24,8 @@ namespace WsdlGenerator.Gui
         private ServiceParameterPair currentHyperlink;
         private string defaultDialogText;
 
+        private readonly NotificationBar notificationBar;
+
         public MainForm()
         {
             InitializeComponent();
@@ -33,6 +37,20 @@ namespace WsdlGenerator.Gui
             linkFont = new Font(structureTreeView.Font, FontStyle.Regular);
 
             structureTreeView.Font = regularFont;
+
+            var imageList = new ImageList();
+            imageList.Images.Add(SystemIcons.Information);
+
+            notificationBar = new NotificationBar
+            {
+                Name = "Notification Bar",
+                Size = new Size(100, 0),
+                Dock = DockStyle.Top,
+                SmallImageList = imageList,
+            };
+            Controls.Add(notificationBar);
+
+            revisionLoader.RunWorkerAsync();
         }
 
         private void ExitToolStripMenuItemClick(object sender, EventArgs e)
@@ -414,6 +432,47 @@ namespace WsdlGenerator.Gui
                 }
 
                 writer.WriteLine("EXIT;");
+            }
+        }
+
+        private void GetCurrentRevisionNumber(object sender, System.ComponentModel.DoWorkEventArgs e)
+        {
+            try
+            {
+                int currentRevision;
+                using (new MySessionScope(currentSessionScope))
+                {
+                    try
+                    {
+                        currentRevision = Convert.ToInt32(Configuration.GetSystemValue("system.excel.revision", "0"));
+                    }
+                    catch
+                    {
+                        currentRevision = 0;
+                    }
+                }
+
+                var revision = 0L;
+                var uri = new Uri("https://svn.just.ee:442/svn/riksvn/etoimik/trunk/doc/analüüs/ET-Dokumentatsioon/TeenusteSpetsifikatsioonid.xls");
+
+                using (var svnClient = new SvnClient())
+                {
+                    var target = new SvnUriTarget(uri);
+
+                    svnClient.Info(target, (s, a) => revision = a.LastChangeRevision);
+                }
+
+                if (revision > currentRevision)
+                {
+                    notificationBar.Text = string.Format("Teenuste sisend-väljund spetsifikatsiooni on muudetud. Võimalik uuendada r{0} → r{1}.", currentRevision, revision);
+                    notificationBar.ImageIndex = 0;
+                    notificationBar.Size = new Size(100, 20);
+                    notificationBar.Show();
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(string.Format("Ei õnnestunud kontrollida, kas Exceli failis on tehtud muudatusi: {0}", ex), "Muudatuste kontrollimine", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             }
         }
     }
