@@ -441,16 +441,7 @@ namespace WsdlGenerator.Gui
             {
                 int currentRevision;
                 using (new MySessionScope(currentSessionScope))
-                {
-                    try
-                    {
-                        currentRevision = Convert.ToInt32(Configuration.GetSystemValue("system.excel.revision", "0"));
-                    }
-                    catch
-                    {
-                        currentRevision = 0;
-                    }
-                }
+                    int.TryParse(Configuration.GetSystemValue("system.excel.revision", "0"), out currentRevision);
 
                 var revision = 0L;
                 var uri = new Uri("https://svn.just.ee:442/svn/riksvn/etoimik/trunk/doc/analüüs/ET-Dokumentatsioon/TeenusteSpetsifikatsioonid.xls");
