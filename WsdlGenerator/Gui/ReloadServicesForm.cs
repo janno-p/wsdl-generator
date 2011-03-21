@@ -24,6 +24,9 @@ namespace WsdlGenerator.Gui
         private string defaultTitle;
         private Workbook workbook;
 
+        public bool RunUpdate { private get; set; }
+        public string ExcelFileName { private get; set; }
+
         public ReloadServicesForm()
         {
             currentCulture = Thread.CurrentThread.CurrentCulture;
@@ -40,7 +43,7 @@ namespace WsdlGenerator.Gui
 
         private void ReloadServicesFormLoad(object sender, EventArgs e)
         {
-            if (openFileDialog.ShowDialog(this) != DialogResult.OK)
+            if (!RunUpdate && openFileDialog.ShowDialog(this) != DialogResult.OK)
             {
                 Close();
                 return;
@@ -48,7 +51,7 @@ namespace WsdlGenerator.Gui
 
             CloseCurrentDocument();
 
-            var task = new LoadServiceListTask(application, openFileDialog.FileName);
+            var task = new LoadServiceListTask(application, RunUpdate ? ExcelFileName : openFileDialog.FileName);
             var form = new LoadingForm(task);
             form.TaskCompleted += LoadingCompleted;
             form.ShowDialog(this);

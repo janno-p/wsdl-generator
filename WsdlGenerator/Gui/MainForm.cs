@@ -5,6 +5,7 @@ using System.IO;
 using System.Text;
 using System.Windows.Forms;
 using System.Xml;
+using Castle.ActiveRecord;
 using SharpSvn;
 using WinControls;
 using WsdlGenerator.Database;
@@ -49,6 +50,17 @@ namespace WsdlGenerator.Gui
                 SmallImageList = imageList,
             };
             Controls.Add(notificationBar);
+
+            var button = new LinkLabel
+            {
+                Visible = true,
+                Name = "notificationBarButton",
+                Text = "Uuenda",
+                Anchor = AnchorStyles.Left | AnchorStyles.Top,
+                Location = new Point(480, 4),
+            };
+            button.Click += OnNotificationBarUpdateClick;
+            notificationBar.Controls.Add(button);
 
             revisionLoader.RunWorkerAsync();
         }
@@ -448,23 +460,43 @@ namespace WsdlGenerator.Gui
 
                 using (var svnClient = new SvnClient())
                 {
-                    var target = new SvnUriTarget(uri);
-
-                    svnClient.Info(target, (s, a) => revision = a.LastChangeRevision);
+                    svnClient.Info(new SvnUriTarget(uri), (s, a) => revision = a.LastChangeRevision);
                 }
 
                 if (revision > currentRevision)
                 {
-                    notificationBar.Text = string.Format("Teenuste sisend-väljund spetsifikatsiooni on muudetud. Võimalik uuendada r{0} → r{1}.", currentRevision, revision);
-                    notificationBar.ImageIndex = 0;
-                    notificationBar.Size = new Size(100, 20);
-                    notificationBar.Show();
+                    notificationBar.Invoke(new UpdateNotificationBarDelegate(UpdateNotificationBar), currentRevision, revision);
                 }
             }
             catch (Exception ex)
             {
                 MessageBox.Show(string.Format("Ei õnnestunud kontrollida, kas Exceli failis on tehtud muudatusi: {0}", ex), "Muudatuste kontrollimine", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             }
+        }
+
+        private delegate void UpdateNotificationBarDelegate(long currentRevision, long revision);
+        private void UpdateNotificationBar(long currentRevision, long revision)
+        {
+            notificationBar.Text = string.Format("Teenuste sisend-väljund spetsifikatsiooni on muudetud. Võimalik uuendada r{0} → r{1}.", currentRevision, revision);
+            notificationBar.ImageIndex = 0;
+            notificationBar.Size = new Size(100, 20);
+            notificationBar.Show();
+        }
+
+        private void OnNotificationBarUpdateClick(object sender, EventArgs e)
+        {
+            notificationBar.Hide();
+            
+            var uri = new Uri("https://svn.just.ee:442/svn/riksvn/etoimik/trunk/doc/analüüs/ET-Dokumentatsioon/TeenusteSpetsifikatsioonid.xls");
+
+            var tempPath = string.Format("{0}TeenusteSpetsifikatsioonid.xls", Path.GetTempPath());
+            if (File.Exists(tempPath))
+                File.Delete(tempPath);
+
+            using (var svnClient = new SvnClient())
+                svnClient.Export(new SvnUriTarget(uri), tempPath);
+
+            new ReloadServicesForm { RunUpdate = true, ExcelFileName = tempPath }.ShowDialog(this);
         }
     }
 }
