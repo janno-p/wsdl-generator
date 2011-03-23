@@ -1,10 +1,20 @@
 ﻿= TODO LIST =
 
-* Use central excel file from SVN. Leave opportunity for using local file instead.
-* Check if excel file is changed, notification, give choice to upgrade.
+* Leave opportunity for using local file instead.
 * When reloading certain service, reload all the links it uses also.
 * Environment dependent service customization (in addition to excel).
 * Descriptions for customizations.
 * Improved UI. Links, customizations, etc.
 * Better error handling (in dialogs).
 * Better error messages.
+* Better service loading window.
+* Service loading errors in list instead of message box.
+* Remember services with errors.
+* By default reload services from SVN (current version).
+* Reload specific version from SVN (by revision number).
+
+= DONE =
+
+* Use central excel file from SVN.
+* Check if excel file is changed, notification, give choice to upgrade.
+* Error message when hyperlink is not valid.
