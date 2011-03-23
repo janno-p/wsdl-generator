@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Reflection;
 using Microsoft.Office.Interop.Excel;
 
 namespace WsdlGenerator.Excel
@@ -26,6 +27,18 @@ namespace WsdlGenerator.Excel
         public static string GetHyperlink(this Range range)
         {
             return range.Hyperlinks.Count > 0 ? range.Hyperlinks[1].SubAddress : null;
+        }
+
+        public static Range GetHyperlinkRange(this Application application, string hyperlinkName)
+        {
+            try
+            {
+                return application.Range[hyperlinkName, Missing.Value];
+            }
+            catch
+            {
+                throw new Exception(string.Format("Hüperlink nimega {0} ei tööta!", hyperlinkName));
+            }
         }
     }
 }

@@ -33,15 +33,14 @@
             this.closeButton = new System.Windows.Forms.Button();
             this.reloadButton = new System.Windows.Forms.Button();
             this.reloadAllButton = new System.Windows.Forms.Button();
-            this.openFileDialog = new System.Windows.Forms.OpenFileDialog();
             this.groupBox1.SuspendLayout();
             this.SuspendLayout();
             // 
             // serviceTreeView
             // 
-            this.serviceTreeView.Anchor = ((System.Windows.Forms.AnchorStyles)((((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom)
-                        | System.Windows.Forms.AnchorStyles.Left)
-                        | System.Windows.Forms.AnchorStyles.Right)));
+            this.serviceTreeView.Anchor = ((System.Windows.Forms.AnchorStyles)((((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom) 
+            | System.Windows.Forms.AnchorStyles.Left) 
+            | System.Windows.Forms.AnchorStyles.Right)));
             this.serviceTreeView.CheckBoxes = true;
             this.serviceTreeView.Location = new System.Drawing.Point(6, 19);
             this.serviceTreeView.Name = "serviceTreeView";
@@ -51,9 +50,9 @@
             // 
             // groupBox1
             // 
-            this.groupBox1.Anchor = ((System.Windows.Forms.AnchorStyles)((((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom)
-                        | System.Windows.Forms.AnchorStyles.Left)
-                        | System.Windows.Forms.AnchorStyles.Right)));
+            this.groupBox1.Anchor = ((System.Windows.Forms.AnchorStyles)((((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom) 
+            | System.Windows.Forms.AnchorStyles.Left) 
+            | System.Windows.Forms.AnchorStyles.Right)));
             this.groupBox1.Controls.Add(this.serviceTreeView);
             this.groupBox1.Location = new System.Drawing.Point(12, 12);
             this.groupBox1.Name = "groupBox1";
@@ -95,12 +94,6 @@
             this.reloadAllButton.UseVisualStyleBackColor = true;
             this.reloadAllButton.Click += new System.EventHandler(this.ReloadAllButtonClick);
             // 
-            // openFileDialog
-            // 
-            this.openFileDialog.FileName = "TeenusteSpetsifikatsioonid.xls";
-            this.openFileDialog.Filter = "Microsoft Office Excel files (.xls)|*.xls";
-            this.openFileDialog.Title = "Open Spec File";
-            // 
             // ReloadServicesForm
             // 
             this.AcceptButton = this.reloadButton;
@@ -115,7 +108,6 @@
             this.FormBorderStyle = System.Windows.Forms.FormBorderStyle.SizableToolWindow;
             this.Name = "ReloadServicesForm";
             this.Text = "Teenuste uuendamine";
-            this.FormClosed += new System.Windows.Forms.FormClosedEventHandler(this.ReloadServicesFormFormClosed);
             this.Load += new System.EventHandler(this.ReloadServicesFormLoad);
             this.groupBox1.ResumeLayout(false);
             this.ResumeLayout(false);
@@ -129,6 +121,5 @@
         private System.Windows.Forms.Button closeButton;
         private System.Windows.Forms.Button reloadButton;
         private System.Windows.Forms.Button reloadAllButton;
-        private System.Windows.Forms.OpenFileDialog openFileDialog;
     }
 }

@@ -7,9 +7,11 @@ using System.Windows.Forms;
 using System.Xml;
 using Castle.ActiveRecord;
 using SharpSvn;
+using SharpSvn.Security;
 using WinControls;
 using WsdlGenerator.Database;
 using WsdlGenerator.Helper;
+using WsdlGenerator.Workers;
 
 namespace WsdlGenerator.Gui
 {
@@ -24,6 +26,7 @@ namespace WsdlGenerator.Gui
         private WebService currentWebService;
         private ServiceParameterPair currentHyperlink;
         private string defaultDialogText;
+        private long revision;
 
         private readonly NotificationBar notificationBar;
 
@@ -90,7 +93,8 @@ namespace WsdlGenerator.Gui
 
         private void ImportDataFromExcelFileToolStripMenuItemClick(object sender, EventArgs e)
         {
-            new ReloadServicesForm().ShowDialog(this);
+            if (openFileDialog.ShowDialog(this) == DialogResult.OK)
+                new ReloadServicesForm { FileName = openFileDialog.FileName }.ShowDialog(this);
         }
 
         private void ContentTypeComboBoxSelectedIndexChanged(object sender, EventArgs e)
@@ -455,32 +459,30 @@ namespace WsdlGenerator.Gui
                 using (new MySessionScope(currentSessionScope))
                     int.TryParse(Configuration.GetSystemValue("system.excel.revision", "0"), out currentRevision);
 
-                var revision = 0L;
+                revision = 0L;
                 var uri = new Uri("https://svn.just.ee:442/svn/riksvn/etoimik/trunk/doc/analüüs/ET-Dokumentatsioon/TeenusteSpetsifikatsioonid.xls");
 
                 using (var svnClient = new SvnClient())
                 {
+                    svnClient.Authentication.UserNamePasswordHandlers += SvnUserNamePasswordEventHandler;
                     svnClient.Info(new SvnUriTarget(uri), (s, a) => revision = a.LastChangeRevision);
                 }
 
                 if (revision > currentRevision)
                 {
-                    notificationBar.Invoke(new UpdateNotificationBarDelegate(UpdateNotificationBar), currentRevision, revision);
+                    notificationBar.Invoke((MethodInvoker)delegate
+                    {
+                        notificationBar.Text = string.Format("Teenuste sisend-väljund spetsifikatsiooni on muudetud. Võimalik uuendada r{0} → r{1}.", currentRevision, revision);
+                        notificationBar.ImageIndex = 0;
+                        notificationBar.Size = new Size(100, 20);
+                        notificationBar.Show();
+                    });
                 }
             }
             catch (Exception ex)
             {
                 MessageBox.Show(string.Format("Ei õnnestunud kontrollida, kas Exceli failis on tehtud muudatusi: {0}", ex), "Muudatuste kontrollimine", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             }
-        }
-
-        private delegate void UpdateNotificationBarDelegate(long currentRevision, long revision);
-        private void UpdateNotificationBar(long currentRevision, long revision)
-        {
-            notificationBar.Text = string.Format("Teenuste sisend-väljund spetsifikatsiooni on muudetud. Võimalik uuendada r{0} → r{1}.", currentRevision, revision);
-            notificationBar.ImageIndex = 0;
-            notificationBar.Size = new Size(100, 20);
-            notificationBar.Show();
         }
 
         private void OnNotificationBarUpdateClick(object sender, EventArgs e)
@@ -494,9 +496,48 @@ namespace WsdlGenerator.Gui
                 File.Delete(tempPath);
 
             using (var svnClient = new SvnClient())
-                svnClient.Export(new SvnUriTarget(uri), tempPath);
+            {
+                svnClient.Authentication.UserNamePasswordHandlers += SvnUserNamePasswordEventHandler;
+                svnClient.Export(new SvnUriTarget(uri), tempPath, new SvnExportArgs { Revision = revision });
+            }
 
-            new ReloadServicesForm { RunUpdate = true, ExcelFileName = tempPath }.ShowDialog(this);
+            var worker = new LoadServiceListWorker { FileName = tempPath };
+            new LoadingForm("Teenuste nimekirja lugemine", worker).ShowDialog(this);
+
+            if (worker.Cancelled)
+            {
+                notificationBar.Show();
+                return;
+            }
+
+            using (new SessionScope())
+                ServiceParameter.DeleteAll();
+
+            var worker2 = new ReloadServicesWorker
+            {
+                FileName = tempPath,
+                ServiceNameList = worker.ServiceNames,
+            };
+            new LoadingForm("Teenuste uuendamine", worker2).ShowDialog(this);
+
+            if (worker2.Cancelled)
+            {
+                notificationBar.Show();
+                return;
+            }
+
+            using (new SessionScope())
+                Configuration.SetSystemValue("system.excel.revision", revision.ToString());
+        }
+
+        private static void SvnUserNamePasswordEventHandler(object sender, SvnUserNamePasswordEventArgs args)
+        {
+            using (new SessionScope())
+            {
+                args.UserName = Configuration.GetOptionValue("svn.username");
+                args.Password = Configuration.GetOptionValue("svn.password");
+                args.Save = false;
+            }
         }
     }
 }

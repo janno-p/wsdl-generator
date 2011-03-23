@@ -1,39 +1,74 @@
 using System;
 using System.Collections.Generic;
-using System.ComponentModel;
+using System.Globalization;
+using System.Linq;
 using System.Reflection;
+using System.Threading;
 using System.Windows.Forms;
 using Castle.ActiveRecord;
+using Microsoft.Office.Interop.Excel;
 using WsdlGenerator.Database;
 using WsdlGenerator.Excel;
+using Application = Microsoft.Office.Interop.Excel.Application;
 
-namespace WsdlGenerator.Tasks
+namespace WsdlGenerator.Workers
 {
-    public class ReloadServicesTask : Task
+    public class ReloadServicesWorker : Worker
     {
-        private readonly HyperlinkManager hyperlinkManager;
         private readonly DtoMapper dtoMapper = new DtoMapper();
 
+        private HyperlinkManager hyperlinkManager;
+
+        public string FileName { private get; set; }
         public IDictionary<string, string> ServiceNameList { private get; set; }
         public IList<ServiceParameterPair> HyperlinkNameList { private get; set; }
 
-        public ReloadServicesTask(HyperlinkManager hyperlinkManager) : base("Loading service info ...", "Starting ...")
+        public override void Run()
         {
-            this.hyperlinkManager = hyperlinkManager;
-        }
+            var currentCulture = Thread.CurrentThread.CurrentCulture;
 
-        public override void Run(BackgroundWorker worker)
-        {
             ServiceNameList = ServiceNameList ?? new Dictionary<string, string>();
             HyperlinkNameList = HyperlinkNameList ?? new List<ServiceParameterPair>();
 
-            var current = 1;
-            var total = ServiceNameList.Count + HyperlinkNameList.Count;
+            Application application = null;
+            Workbook workbook = null;
 
-            foreach (var hyperlinkName in HyperlinkNameList)
+            try
             {
-                SubtaskName = hyperlinkName.ToString();
-                worker.ReportProgress((int)((float)current / total * 100.0f));
+                Thread.CurrentThread.CurrentCulture = new CultureInfo("en-us");
+                application = new ApplicationClass();
+
+                workbook = application.Workbooks.Open(FileName, false, true, 5, string.Empty, string.Empty, true, XlPlatform.xlWindows, string.Empty, false, false, 0, true, true, false);
+
+                hyperlinkManager = new HyperlinkManager(application);
+
+                UpdateHyperlinks();
+                UpdateServices();
+            }
+            finally
+            {
+                hyperlinkManager = null;
+
+                if (workbook != null)
+                    workbook.Close(false, Missing.Value, Missing.Value);
+                ComUtil.Release(workbook);
+
+                if (application != null)
+                    application.Quit();
+                ComUtil.Release(application);
+
+                Thread.CurrentThread.CurrentCulture = currentCulture;
+            }
+        }
+
+        private void UpdateHyperlinks()
+        {
+            var count = 0;
+            var total = HyperlinkNameList.Count + ServiceNameList.Count;
+
+            foreach (var hyperlinkName in HyperlinkNameList.TakeWhile(hyperlinkName => !Cancelled))
+            {
+                ReportProgress(hyperlinkName.ToString(), (decimal)count++ / total * 100);
 
                 try
                 {
@@ -55,21 +90,24 @@ namespace WsdlGenerator.Tasks
                 {
                     MessageBox.Show(e.ToString(), "Viga teenuse lugemisel");
                 }
-
-                current++;
             }
+        }
 
-            foreach (var serviceName in ServiceNameList)
+        private void UpdateServices()
+        {
+            var count = HyperlinkNameList.Count;
+            var total = HyperlinkNameList.Count + ServiceNameList.Count;
+
+            foreach (var serviceName in ServiceNameList.TakeWhile(serviceName => !Cancelled))
             {
                 var name = serviceName.Key;
                 var address = serviceName.Value;
 
-                SubtaskName = name;
-                worker.ReportProgress((int)((float)current / total * 100.0f));
+                ReportProgress(name, (decimal)count++ / total * 100);
 
                 try
                 {
-                    var range = hyperlinkManager.Application.Range[address, Missing.Value];
+                    var range = hyperlinkManager.Application.GetHyperlinkRange(address);
 
                     var serviceReader = new ServiceReader(range.Worksheet.GetCells(6, range.Column), hyperlinkManager);
                     serviceReader.ReadAll();
@@ -81,11 +119,7 @@ namespace WsdlGenerator.Tasks
                 {
                     MessageBox.Show(e.ToString(), "Viga teenuse lugemisel");
                 }
-
-                current++;
             }
-
-            IsFinished = true;
         }
 
         private void SaveServiceStructure(ServiceReader serviceReader, string name)

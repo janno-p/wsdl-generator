@@ -31,7 +31,7 @@
             this.taskNameLabel = new System.Windows.Forms.Label();
             this.currentStateLabel = new System.Windows.Forms.Label();
             this.progressBar1 = new System.Windows.Forms.ProgressBar();
-            this.button1 = new System.Windows.Forms.Button();
+            this.cancelButton = new System.Windows.Forms.Button();
             this.backgroundWorker1 = new System.ComponentModel.BackgroundWorker();
             this.SuspendLayout();
             // 
@@ -60,16 +60,16 @@
             this.progressBar1.Size = new System.Drawing.Size(420, 10);
             this.progressBar1.TabIndex = 2;
             // 
-            // button1
+            // cancelButton
             // 
-            this.button1.DialogResult = System.Windows.Forms.DialogResult.Cancel;
-            this.button1.Location = new System.Drawing.Point(356, 79);
-            this.button1.Name = "button1";
-            this.button1.Size = new System.Drawing.Size(75, 23);
-            this.button1.TabIndex = 3;
-            this.button1.Text = "Cancel";
-            this.button1.UseVisualStyleBackColor = true;
-            this.button1.Click += new System.EventHandler(this.button1_Click);
+            this.cancelButton.DialogResult = System.Windows.Forms.DialogResult.Cancel;
+            this.cancelButton.Location = new System.Drawing.Point(356, 79);
+            this.cancelButton.Name = "cancelButton";
+            this.cancelButton.Size = new System.Drawing.Size(75, 23);
+            this.cancelButton.TabIndex = 3;
+            this.cancelButton.Text = "Cancel";
+            this.cancelButton.UseVisualStyleBackColor = true;
+            this.cancelButton.Click += new System.EventHandler(this.CancelButtonClick);
             // 
             // backgroundWorker1
             // 
@@ -80,10 +80,10 @@
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            this.CancelButton = this.button1;
+            this.CancelButton = this.cancelButton;
             this.ClientSize = new System.Drawing.Size(444, 114);
             this.ControlBox = false;
-            this.Controls.Add(this.button1);
+            this.Controls.Add(this.cancelButton);
             this.Controls.Add(this.progressBar1);
             this.Controls.Add(this.currentStateLabel);
             this.Controls.Add(this.taskNameLabel);
@@ -92,7 +92,7 @@
             this.ShowInTaskbar = false;
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterParent;
             this.Text = "Working ...";
-            this.Shown += new System.EventHandler(this.LoadingForm_Shown);
+            this.Shown += new System.EventHandler(this.LoadingFormShown);
             this.ResumeLayout(false);
             this.PerformLayout();
 
@@ -103,7 +103,7 @@
         private System.Windows.Forms.Label taskNameLabel;
         private System.Windows.Forms.Label currentStateLabel;
         private System.Windows.Forms.ProgressBar progressBar1;
-        private System.Windows.Forms.Button button1;
+        private System.Windows.Forms.Button cancelButton;
         private System.ComponentModel.BackgroundWorker backgroundWorker1;
     }
 }

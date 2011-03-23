@@ -22,7 +22,7 @@ namespace WsdlGenerator.Excel
 
         public ServiceType GetServiceType(string documentAddress, bool isInput)
         {
-            var range = application.Range[documentAddress, Missing.Value];
+            var range = application.GetHyperlinkRange(documentAddress);
             var index = string.Format("{0}:{1}", range.Worksheet.Name, range.Column);
 
             if (!serviceReaders.ContainsKey(index))

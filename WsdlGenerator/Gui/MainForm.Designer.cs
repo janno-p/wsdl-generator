@@ -53,6 +53,7 @@
             this.contentTypeComboBox = new System.Windows.Forms.ComboBox();
             this.textBox1 = new System.Windows.Forms.TextBox();
             this.revisionLoader = new System.ComponentModel.BackgroundWorker();
+            this.openFileDialog = new System.Windows.Forms.OpenFileDialog();
             this.menuStrip.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.splitContainer1)).BeginInit();
             this.splitContainer1.Panel1.SuspendLayout();
@@ -285,6 +286,12 @@
             // 
             this.revisionLoader.DoWork += new System.ComponentModel.DoWorkEventHandler(this.GetCurrentRevisionNumber);
             // 
+            // openFileDialog
+            // 
+            this.openFileDialog.FileName = "TeenusteSpetsifikatsioonid.xls";
+            this.openFileDialog.Filter = "Microsoft Office Excel files (.xls)|*.xls";
+            this.openFileDialog.Title = "Open Spec File";
+            // 
             // MainForm
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
@@ -335,5 +342,6 @@
         private System.Windows.Forms.ToolStripMenuItem exportInputToSQLToolStripMenuItem;
         private System.Windows.Forms.ToolStripMenuItem exportAllToSQLToolStripMenuItem;
         private System.ComponentModel.BackgroundWorker revisionLoader;
+        private System.Windows.Forms.OpenFileDialog openFileDialog;
     }
 }

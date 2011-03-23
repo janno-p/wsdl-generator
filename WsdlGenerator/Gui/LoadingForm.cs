@@ -1,57 +1,60 @@
 ﻿using System.ComponentModel;
 using System.Windows.Forms;
-using WsdlGenerator.Tasks;
+using WsdlGenerator.Workers;
 
 namespace WsdlGenerator.Gui
 {
-    public delegate void TaskCompletedEventHandler(Task task);
+    public delegate void TaskCompletedEventHandler(Worker worker);
 
     public partial class LoadingForm : Form
     {
-        private readonly Task task;
+        private readonly Worker worker;
 
         public event TaskCompletedEventHandler TaskCompleted;
 
-        public LoadingForm(Task task)
+        public LoadingForm(string workerName, Worker worker)
         {
-            this.task = task;
+            this.worker = worker;
 
             InitializeComponent();
 
-            taskNameLabel.Text = task.Name;
-            currentStateLabel.Text = task.SubtaskName;
+            worker.WorkerProgress += UpdateProgress;
+
+            taskNameLabel.Text = workerName;
 
             backgroundWorker1.DoWork += OnDoWork;
             backgroundWorker1.RunWorkerCompleted += OnRunWorkerCompleted;
-            backgroundWorker1.ProgressChanged += OnProgressChanged;
         }
 
         private void OnDoWork(object sender, DoWorkEventArgs e)
         {
-            task.Run(sender as BackgroundWorker);
+            worker.Run();
         }
 
         private void OnRunWorkerCompleted(object sender, RunWorkerCompletedEventArgs e)
         {
-            if (TaskCompleted != null)
-                TaskCompleted(task);
+            if (!worker.Cancelled && TaskCompleted != null)
+                TaskCompleted(worker);
             Close();
         }
 
-        private void OnProgressChanged(object sender, ProgressChangedEventArgs e)
-        {
-            currentStateLabel.Text = task.SubtaskName;
-            progressBar1.Value = e.ProgressPercentage;
-        }
-
-        private void LoadingForm_Shown(object sender, System.EventArgs e)
+        private void LoadingFormShown(object sender, System.EventArgs e)
         {
             backgroundWorker1.RunWorkerAsync();
         }
 
-        private void button1_Click(object sender, System.EventArgs e)
+        private void CancelButtonClick(object sender, System.EventArgs e)
         {
-            backgroundWorker1.CancelAsync();
+            worker.Cancelled = true;
+        }
+
+        private void UpdateProgress(string taskName, decimal progress)
+        {
+            Invoke((MethodInvoker)delegate
+            {
+                currentStateLabel.Text = taskName;
+                progressBar1.Value = (int)progress;
+            });
         }
     }
 }
