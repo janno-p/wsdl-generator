@@ -12,6 +12,7 @@
 * Remember services with errors.
 * By default reload services from SVN (current version).
 * Reload specific version from SVN (by revision number).
+* Automatic update for application.
 
 = DONE =
 
