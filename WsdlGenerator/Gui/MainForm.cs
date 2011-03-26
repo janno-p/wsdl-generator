@@ -456,11 +456,16 @@ namespace WsdlGenerator.Gui
             try
             {
                 int currentRevision;
-                using (new MySessionScope(currentSessionScope))
+                string svnFileName;
+                using (new SessionScope())
+                {
                     int.TryParse(Configuration.GetSystemValue("system.excel.revision", "0"), out currentRevision);
+                    svnFileName = Configuration.GetOptionValue("svn.file_name");
+                }
 
                 revision = 0L;
-                var uri = new Uri("https://svn.just.ee:442/svn/riksvn/etoimik/trunk/doc/analüüs/ET-Dokumentatsioon/TeenusteSpetsifikatsioonid.xls");
+                //var uri = new Uri("https://svn.just.ee:442/svn/riksvn/etoimik/trunk/doc/analüüs/ET-Dokumentatsioon/TeenusteSpetsifikatsioonid.xls");
+                var uri = new Uri(svnFileName);
 
                 using (var svnClient = new SvnClient())
                 {
@@ -472,7 +477,7 @@ namespace WsdlGenerator.Gui
                 {
                     notificationBar.Invoke((MethodInvoker)delegate
                     {
-                        notificationBar.Text = string.Format("Teenuste sisend-väljund spetsifikatsiooni on muudetud. Võimalik uuendada r{0} → r{1}.", currentRevision, revision);
+                        notificationBar.Text = string.Format("Teenuste sisend-väljund spetsifikatsiooni on muudetud. Võimalik uuendada r{0} versioonile r{1}.", currentRevision, revision);
                         notificationBar.ImageIndex = 0;
                         notificationBar.Size = new Size(100, 20);
                         notificationBar.Show();
@@ -488,8 +493,13 @@ namespace WsdlGenerator.Gui
         private void OnNotificationBarUpdateClick(object sender, EventArgs e)
         {
             notificationBar.Hide();
+
+            string svnFileName;
+            using (new SessionScope())
+                svnFileName = Configuration.GetOptionValue("svn.file_name");
             
-            var uri = new Uri("https://svn.just.ee:442/svn/riksvn/etoimik/trunk/doc/analüüs/ET-Dokumentatsioon/TeenusteSpetsifikatsioonid.xls");
+            //var uri = new Uri("https://svn.just.ee:442/svn/riksvn/etoimik/trunk/doc/analüüs/ET-Dokumentatsioon/TeenusteSpetsifikatsioonid.xls");
+            var uri = new Uri(svnFileName);
 
             var tempPath = string.Format("{0}TeenusteSpetsifikatsioonid.xls", Path.GetTempPath());
             if (File.Exists(tempPath))
