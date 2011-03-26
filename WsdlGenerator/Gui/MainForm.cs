@@ -8,7 +8,6 @@ using System.Xml;
 using Castle.ActiveRecord;
 using SharpSvn;
 using SharpSvn.Security;
-using WinControls;
 using WsdlGenerator.Database;
 using WsdlGenerator.Helper;
 using WsdlGenerator.Workers;
@@ -28,8 +27,6 @@ namespace WsdlGenerator.Gui
         private string defaultDialogText;
         private long revision;
 
-        private readonly NotificationBar notificationBar;
-
         public MainForm()
         {
             InitializeComponent();
@@ -45,25 +42,7 @@ namespace WsdlGenerator.Gui
             var imageList = new ImageList();
             imageList.Images.Add(SystemIcons.Information);
 
-            notificationBar = new NotificationBar
-            {
-                Name = "Notification Bar",
-                Size = new Size(100, 0),
-                Dock = DockStyle.Top,
-                SmallImageList = imageList,
-            };
-            Controls.Add(notificationBar);
-
-            var button = new LinkLabel
-            {
-                Visible = true,
-                Name = "notificationBarButton",
-                Text = "Uuenda",
-                Anchor = AnchorStyles.Left | AnchorStyles.Top,
-                Location = new Point(480, 4),
-            };
-            button.Click += OnNotificationBarUpdateClick;
-            notificationBar.Controls.Add(button);
+            notificationBar1.UpdateClicked += OnNotificationBarUpdateClick;
 
             revisionLoader.RunWorkerAsync();
         }
@@ -475,12 +454,10 @@ namespace WsdlGenerator.Gui
 
                 if (revision > currentRevision)
                 {
-                    notificationBar.Invoke((MethodInvoker)delegate
+                    notificationBar1.Invoke((MethodInvoker)delegate
                     {
-                        notificationBar.Text = string.Format("Teenuste sisend-väljund spetsifikatsiooni on muudetud. Võimalik uuendada r{0} versioonile r{1}.", currentRevision, revision);
-                        notificationBar.ImageIndex = 0;
-                        notificationBar.Size = new Size(100, 20);
-                        notificationBar.Show();
+                        notificationBar1.Text = string.Format("Teenuste sisend-väljund spetsifikatsiooni on muudetud. Soovituslik on uuendada r{0} versioonile r{1}.", currentRevision, revision);
+                        notificationBar1.Open();
                     });
                 }
             }
@@ -492,7 +469,7 @@ namespace WsdlGenerator.Gui
 
         private void OnNotificationBarUpdateClick(object sender, EventArgs e)
         {
-            notificationBar.Hide();
+            notificationBar1.Close();
 
             string svnFileName;
             using (new SessionScope())
@@ -516,7 +493,7 @@ namespace WsdlGenerator.Gui
 
             if (worker.Cancelled)
             {
-                notificationBar.Show();
+                notificationBar1.Open();
                 return;
             }
 
@@ -532,7 +509,7 @@ namespace WsdlGenerator.Gui
 
             if (worker2.Cancelled)
             {
-                notificationBar.Show();
+                notificationBar1.Open();
                 return;
             }
 

@@ -50,6 +50,9 @@ namespace WsdlGenerator.Gui
 
         private void UpdateProgress(string taskName, decimal progress)
         {
+            if (worker.Cancelled)
+                return;
+
             Invoke((MethodInvoker)delegate
             {
                 currentStateLabel.Text = taskName;

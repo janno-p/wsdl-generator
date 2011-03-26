@@ -94,6 +94,12 @@
     <Compile Include="Gui\MainForm.Designer.cs">
       <DependentUpon>MainForm.cs</DependentUpon>
     </Compile>
+    <Compile Include="Gui\NotificationBar.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="Gui\NotificationBar.Designer.cs">
+      <DependentUpon>NotificationBar.cs</DependentUpon>
+    </Compile>
     <Compile Include="Gui\ReloadServicesForm.cs">
       <SubType>Form</SubType>
     </Compile>
@@ -120,6 +126,9 @@
     </EmbeddedResource>
     <EmbeddedResource Include="Gui\MainForm.resx">
       <DependentUpon>MainForm.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Gui\NotificationBar.resx">
+      <DependentUpon>NotificationBar.cs</DependentUpon>
     </EmbeddedResource>
     <EmbeddedResource Include="Gui\ReloadServicesForm.resx">
       <DependentUpon>ReloadServicesForm.cs</DependentUpon>
@@ -177,9 +186,6 @@
     <Reference Include="NHibernate.ByteCode.Castle, Version=2.1.2.4000, Culture=neutral, PublicKeyToken=aa95f207798dfdb4, processorArchitecture=MSIL">
       <SpecificVersion>False</SpecificVersion>
       <HintPath>..\Dependencies\NHibernate.ByteCode.Castle.dll</HintPath>
-    </Reference>
-    <Reference Include="NotificationBar">
-      <HintPath>..\Dependencies\NotificationBar.dll</HintPath>
     </Reference>
     <Reference Include="Oracle.DataAccess, Version=2.112.1.0, Culture=neutral, PublicKeyToken=89b483f429c47342">
       <Private>False</Private>

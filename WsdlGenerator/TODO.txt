@@ -15,11 +15,17 @@
 * Automatic update for application.
 * Add new services from Excel file automatically.
 * Detect unspecified services.
-* Improved notification bar (remove current 3rd party implementation and write custom control).
+* Error message on notification bar when update check fails.
+
+= KNOWN BUGS =
+* Fast clicking between Update & Cancel results in different exceptions.
 
 = DONE =
 
 _26.03.2011_
+* Improved notification bar (remove current 3rd party implementation and write custom control).
+
+_25.03.2011 ja varem_
 * Use central excel file from SVN.
 * Check if excel file is changed, notification, give choice to upgrade.
 * Error message when hyperlink is not valid.
