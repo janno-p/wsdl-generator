@@ -13,9 +13,13 @@
 * By default reload services from SVN (current version).
 * Reload specific version from SVN (by revision number).
 * Automatic update for application.
+* Add new services from Excel file automatically.
+* Detect unspecified services.
+* Improved notification bar (remove current 3rd party implementation and write custom control).
 
 = DONE =
 
+_26.03.2011_
 * Use central excel file from SVN.
 * Check if excel file is changed, notification, give choice to upgrade.
 * Error message when hyperlink is not valid.
