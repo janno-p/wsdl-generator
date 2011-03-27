@@ -1,15 +1,19 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Collections.Specialized;
 using System.ComponentModel;
+using System.Configuration;
 using System.Drawing;
 using System.IO;
 using System.Text;
 using System.Windows.Forms;
 using System.Xml;
 using Castle.ActiveRecord;
+using Castle.ActiveRecord.Framework.Config;
 using WsdlGenerator.Database;
 using WsdlGenerator.Helper;
 using WsdlGenerator.Workers;
+using Configuration = WsdlGenerator.Database.Configuration;
 
 namespace WsdlGenerator.Gui
 {
@@ -491,6 +495,11 @@ namespace WsdlGenerator.Gui
 
         private void MainFormLoad(object sender, EventArgs e)
         {
+            var value = ConfigurationManager.AppSettings["database"];
+            var localDatabase = Equals(value, "local");
+            localToolStripMenuItem.Checked = localDatabase;
+            remoteToolStripMenuItem.Checked = !localDatabase;
+
             var backgroundWorker = new BackgroundWorker();
             backgroundWorker.DoWork += delegate
             {
@@ -500,6 +509,59 @@ namespace WsdlGenerator.Gui
                 checkUpdateWorker.Run();
             };
             backgroundWorker.RunWorkerAsync();
+        }
+
+        private void LocalToolStripMenuItemClick(object sender, EventArgs e)
+        {
+            SaveDatabaseConfiguration(true);
+        }
+
+        private void RemoteToolStripMenuItemClick(object sender, EventArgs e)
+        {
+            SaveDatabaseConfiguration(false);
+        }
+
+        private void SaveDatabaseConfiguration(bool local)
+        {
+            localToolStripMenuItem.Checked = local;
+            remoteToolStripMenuItem.Checked = !local;
+
+            var config = ConfigurationManager.OpenExeConfiguration(ConfigurationUserLevel.None);
+            config.AppSettings.Settings["database"].Value = local ? "local" : "remote";
+            config.Save(ConfigurationSaveMode.Modified);
+
+            ConfigurationManager.RefreshSection("appSettings");
+
+            ActiveRecordStarter.ResetInitializationFlag();
+
+            var sectionName = local ? "dblocal" : "dbremote";
+
+            var databaseSettings = ConfigurationManager.GetSection(sectionName) as NameValueCollection;
+            if (databaseSettings == null)
+            {
+                MessageBox.Show("Database settings missing from configuration file.", "Database connection", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return;
+            }
+
+            var source = new InPlaceConfigurationSource();
+            source.Add(
+                typeof(ActiveRecordBase),
+                new Dictionary<string, string>
+                {
+                    { "connection.driver_class", databaseSettings["connection.driver_class"] },
+                    { "dialect", databaseSettings["dialect"] },
+                    { "connection.provider", databaseSettings["connection.provider"] },
+                    { "connection.connection_string", databaseSettings["connection.connection_string"] },
+                    { "proxyfactory.factory_class", databaseSettings["proxyfactory.factory_class"] },
+                });
+
+            ActiveRecordStarter.Initialize(
+                source,
+                typeof(Configuration),
+                typeof(WebService),
+                typeof(SimpleType),
+                typeof(ServiceParameter),
+                typeof(Property));
         }
     }
 }
