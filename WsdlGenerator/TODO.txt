@@ -16,13 +16,20 @@
 * Add new services from Excel file automatically.
 * Detect unspecified services.
 * Error message on notification bar when update check fails.
-* Selection between remote and local database.
+* Check updates after changing database.
+* Error list for caught and uncaught exceptions.
+* List of services, with current condition: warnings for services which might have changes.
 
 = KNOWN BUGS =
 * Fast clicking between Update & Cancel results in different exceptions.
-* Service list loading seems not to close excel application correctly.
+* COM objects when loading services.
 
 = DONE =
+
+_27.03.2011_
+* Selection between remote and local database.
+* (BUG) Service list loading seems not to close excel application correctly.
+  After releasing ALL Com objects properly, Excel closes on demand.
 
 _26.03.2011_
 * Improved notification bar (remove current 3rd party implementation and write custom control).

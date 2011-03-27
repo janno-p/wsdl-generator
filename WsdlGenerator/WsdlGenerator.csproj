@@ -54,7 +54,9 @@
     <WarningLevel>4</WarningLevel>
   </PropertyGroup>
   <ItemGroup>
+    <Compile Include="Helper\DatabaseWrapper.cs" />
     <Compile Include="Database\CustomParameter.cs" />
+    <Compile Include="ErrorList.cs" />
     <Compile Include="Excel\ComUtil.cs" />
     <Compile Include="Database\Configuration.cs" />
     <Compile Include="Database\Property.cs" />
