@@ -285,10 +285,6 @@
             this.textBox1.Size = new System.Drawing.Size(653, 556);
             this.textBox1.TabIndex = 0;
             // 
-            // revisionLoader
-            // 
-            this.revisionLoader.DoWork += new System.ComponentModel.DoWorkEventHandler(this.GetCurrentRevisionNumber);
-            // 
             // openFileDialog
             // 
             this.openFileDialog.FileName = "TeenusteSpetsifikatsioonid.xls";
@@ -325,6 +321,7 @@
             this.MainMenuStrip = this.menuStrip;
             this.Name = "MainForm";
             this.Text = "Wsdl Generator";
+            this.Load += new System.EventHandler(this.MainFormLoad);
             this.menuStrip.ResumeLayout(false);
             this.menuStrip.PerformLayout();
             this.splitContainer1.Panel1.ResumeLayout(false);

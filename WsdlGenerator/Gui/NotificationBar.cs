@@ -9,11 +9,15 @@ namespace WsdlGenerator.Gui
 {
     public partial class NotificationBar : UserControl
     {
+        private readonly Color warningColor = Color.FromArgb(255, 255, 192);
+        private readonly Color errorColor = Color.FromArgb(255, 192, 192);
+
         private readonly object animationLock = new object();
         private readonly int requiredHeight;
 
         private BackgroundWorker animationWorker;
         private bool closing = false;
+        private Color currentColor;
 
         public event LinkLabelLinkClickedEventHandler UpdateClicked { add { linkLabel1.LinkClicked += value; } remove { linkLabel1.LinkClicked -= value; } }
 
@@ -22,8 +26,7 @@ namespace WsdlGenerator.Gui
         public NotificationBar()
         {
             InitializeComponent();
-
-            pictureBox1.Image = GetSmallWarningIcon();
+            SetWarningIcon();
 
             requiredHeight = SystemInformation.SmallIconSize.Height + 10;
         }
@@ -82,16 +85,16 @@ namespace WsdlGenerator.Gui
 
         private void NotificationBarMouseLeave(object sender, System.EventArgs e)
         {
-            BackColor = Color.FromArgb(255, 255, 192);
+            BackColor = currentColor;
         }
 
-        private static Bitmap GetSmallWarningIcon()
+        private static Bitmap GetSmallIcon(Icon icon)
         {
             var bitmap = new Bitmap(SystemInformation.SmallIconSize.Width, SystemInformation.SmallIconSize.Height);
             using (var g = Graphics.FromImage(bitmap))
             {
                 g.InterpolationMode = InterpolationMode.HighQualityBicubic;
-                g.DrawIcon(SystemIcons.Warning, new Rectangle(Point.Empty, SystemInformation.SmallIconSize));
+                g.DrawIcon(icon, new Rectangle(Point.Empty, SystemInformation.SmallIconSize));
             }
             return bitmap;
         }
@@ -129,6 +132,20 @@ namespace WsdlGenerator.Gui
         {
             foreach (Control child in parent.Controls)
                 DetachFromControl(child);
+        }
+
+        public void SetWarningIcon()
+        {
+            BackColor = currentColor = warningColor;
+            linkLabel1.Visible = true;
+            pictureBox1.Image = GetSmallIcon(SystemIcons.Warning);
+        }
+
+        public void SetErrorIcon()
+        {
+            BackColor = currentColor = errorColor;
+            linkLabel1.Visible = false;
+            pictureBox1.Image = GetSmallIcon(SystemIcons.Error);
         }
     }
 }

@@ -1,13 +1,12 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.ComponentModel;
 using System.Drawing;
 using System.IO;
 using System.Text;
 using System.Windows.Forms;
 using System.Xml;
 using Castle.ActiveRecord;
-using SharpSvn;
-using SharpSvn.Security;
 using WsdlGenerator.Database;
 using WsdlGenerator.Helper;
 using WsdlGenerator.Workers;
@@ -430,43 +429,6 @@ namespace WsdlGenerator.Gui
             }
         }
 
-        private void GetCurrentRevisionNumber(object sender, System.ComponentModel.DoWorkEventArgs e)
-        {
-            try
-            {
-                int currentRevision;
-                string svnFileName;
-                using (new SessionScope())
-                {
-                    int.TryParse(Configuration.GetSystemValue("system.excel.revision", "0"), out currentRevision);
-                    svnFileName = Configuration.GetOptionValue("svn.file_name");
-                }
-
-                revision = 0L;
-                //var uri = new Uri("https://svn.just.ee:442/svn/riksvn/etoimik/trunk/doc/analüüs/ET-Dokumentatsioon/TeenusteSpetsifikatsioonid.xls");
-                var uri = new Uri(svnFileName);
-
-                using (var svnClient = new SvnClient())
-                {
-                    svnClient.Authentication.UserNamePasswordHandlers += SvnUserNamePasswordEventHandler;
-                    svnClient.Info(new SvnUriTarget(uri), (s, a) => revision = a.LastChangeRevision);
-                }
-
-                if (revision > currentRevision)
-                {
-                    notificationBar1.Invoke((MethodInvoker)delegate
-                    {
-                        notificationBar1.Text = string.Format("Teenuste sisend-väljund spetsifikatsiooni on muudetud. Soovituslik on uuendada r{0} versioonile r{1}.", currentRevision, revision);
-                        notificationBar1.Open();
-                    });
-                }
-            }
-            catch (Exception ex)
-            {
-                MessageBox.Show(string.Format("Ei õnnestunud kontrollida, kas Exceli failis on tehtud muudatusi: {0}", ex), "Muudatuste kontrollimine", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-            }
-        }
-
         private void OnNotificationBarUpdateClick(object sender, EventArgs e)
         {
             notificationBar1.Close();
@@ -474,21 +436,10 @@ namespace WsdlGenerator.Gui
             string svnFileName;
             using (new SessionScope())
                 svnFileName = Configuration.GetOptionValue("svn.file_name");
-            
-            //var uri = new Uri("https://svn.just.ee:442/svn/riksvn/etoimik/trunk/doc/analüüs/ET-Dokumentatsioon/TeenusteSpetsifikatsioonid.xls");
-            var uri = new Uri(svnFileName);
 
-            var tempPath = string.Format("{0}TeenusteSpetsifikatsioonid.xls", Path.GetTempPath());
-            if (File.Exists(tempPath))
-                File.Delete(tempPath);
+            var exportedFileName = SubversionWrapper.ExportFile(svnFileName, revision);
 
-            using (var svnClient = new SvnClient())
-            {
-                svnClient.Authentication.UserNamePasswordHandlers += SvnUserNamePasswordEventHandler;
-                svnClient.Export(new SvnUriTarget(uri), tempPath, new SvnExportArgs { Revision = revision });
-            }
-
-            var worker = new LoadServiceListWorker { FileName = tempPath };
+            var worker = new LoadServiceListWorker { FileName = exportedFileName };
             new LoadingForm("Teenuste nimekirja lugemine", worker).ShowDialog(this);
 
             if (worker.Cancelled)
@@ -502,7 +453,7 @@ namespace WsdlGenerator.Gui
 
             var worker2 = new ReloadServicesWorker
             {
-                FileName = tempPath,
+                FileName = exportedFileName,
                 ServiceNameList = worker.ServiceNames,
             };
             new LoadingForm("Teenuste uuendamine", worker2).ShowDialog(this);
@@ -517,14 +468,38 @@ namespace WsdlGenerator.Gui
                 Configuration.SetSystemValue("system.excel.revision", revision.ToString());
         }
 
-        private static void SvnUserNamePasswordEventHandler(object sender, SvnUserNamePasswordEventArgs args)
+        private void UpdateAvailable(long oldRevision, long newRevision)
         {
-            using (new SessionScope())
+            revision = newRevision;
+            Invoke((MethodInvoker)delegate
             {
-                args.UserName = Configuration.GetOptionValue("svn.username");
-                args.Password = Configuration.GetOptionValue("svn.password");
-                args.Save = false;
-            }
+                notificationBar1.Text = string.Format("Teenuste sisend-väljund spetsifikatsiooni on muudetud. Soovituslik on uuendada r{0} versioonile r{1}.", oldRevision, newRevision);
+                notificationBar1.SetWarningIcon();
+                notificationBar1.Open();
+            });
+        }
+
+        private void UpdateCheckError(Exception exception)
+        {
+            Invoke((MethodInvoker)delegate
+            {
+                notificationBar1.Text = string.Format("Uuenduste olemasolu kontrollimine ebaõnnestus - {0}", exception.GetType().Name);
+                notificationBar1.SetErrorIcon();
+                notificationBar1.Open();
+            });
+        }
+
+        private void MainFormLoad(object sender, EventArgs e)
+        {
+            var backgroundWorker = new BackgroundWorker();
+            backgroundWorker.DoWork += delegate
+            {
+                var checkUpdateWorker = new CheckUpdateWorker();
+                checkUpdateWorker.UpdateAvailable += UpdateAvailable;
+                checkUpdateWorker.OnError += UpdateCheckError;
+                checkUpdateWorker.Run();
+            };
+            backgroundWorker.RunWorkerAsync();
         }
     }
 }
