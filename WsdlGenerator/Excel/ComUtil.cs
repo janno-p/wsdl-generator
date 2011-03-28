@@ -25,10 +25,11 @@ namespace WsdlGenerator.Excel
             }
         }
 
-        public static void ReleaseOnly<T>(T @object) where T : class
+        public static void ReleaseOnly<T>(ref T @object) where T : class
         {
             if (@object != null)
                 Marshal.ReleaseComObject(@object);
+            @object = null;
         }
     }
 }

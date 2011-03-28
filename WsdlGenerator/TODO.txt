@@ -26,6 +26,9 @@
 
 = DONE =
 
+_28.03.2011_
+* (BUG) Excel closes much quicker when setting all references to null after cleanup.
+
 _27.03.2011_
 * Selection between remote and local database.
 * (BUG) Service list loading seems not to close excel application correctly.

@@ -16,7 +16,7 @@ namespace WsdlGenerator
             DatabaseWrapper.Initialize();
             
             ActiveRecordStarter.UpdateSchema();
-
+            
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
             Application.Run(new MainForm());

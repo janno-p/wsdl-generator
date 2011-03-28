@@ -54,20 +54,20 @@ namespace WsdlGenerator.Workers
             }
             finally
             {
-                ComUtil.ReleaseOnly(worksheet);
-                ComUtil.ReleaseOnly(worksheets);
+                ComUtil.ReleaseOnly(ref worksheet);
+                ComUtil.ReleaseOnly(ref worksheets);
 
                 if (workbook != null)
                     workbook.Close(XlSaveAction.xlDoNotSaveChanges, Missing.Value, Missing.Value);
-                ComUtil.ReleaseOnly(workbook);
+                ComUtil.ReleaseOnly(ref workbook);
 
                 if (workbooks != null)
                     workbooks.Close();
-                ComUtil.ReleaseOnly(workbooks);
+                ComUtil.ReleaseOnly(ref workbooks);
 
                 if (application != null)
                     application.Quit();
-                ComUtil.ReleaseOnly(application);
+                ComUtil.ReleaseOnly(ref application);
 
                 GC.Collect();
                 GC.WaitForPendingFinalizers();
@@ -90,7 +90,7 @@ namespace WsdlGenerator.Workers
                 var worksheet = (Worksheet)worksheets.Item[i];
                 if (!Equals(worksheetName, worksheet.Name))
                 {
-                    ComUtil.ReleaseOnly(worksheet);
+                    ComUtil.ReleaseOnly(ref worksheet);
                     continue;
                 }
 
@@ -132,9 +132,9 @@ namespace WsdlGenerator.Workers
                 ComUtil.Release(cell);
             }
 
-            ComUtil.Release(firstItemRange);
-            ComUtil.ReleaseOnly(usedRangeRows);
-            ComUtil.ReleaseOnly(usedRange);
+            ComUtil.ReleaseOnly(ref firstItemRange);
+            ComUtil.ReleaseOnly(ref usedRangeRows);
+            ComUtil.ReleaseOnly(ref usedRange);
         }
     }
 }
