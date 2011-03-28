@@ -500,6 +500,8 @@ namespace WsdlGenerator.Gui
             localToolStripMenuItem.Checked = localDatabase;
             remoteToolStripMenuItem.Checked = !localDatabase;
 
+            importDataFromExcelFileToolStripMenuItem.Enabled = localDatabase;
+
             var backgroundWorker = new BackgroundWorker();
             backgroundWorker.DoWork += delegate
             {
@@ -525,6 +527,7 @@ namespace WsdlGenerator.Gui
         {
             localToolStripMenuItem.Checked = local;
             remoteToolStripMenuItem.Checked = !local;
+            importDataFromExcelFileToolStripMenuItem.Enabled = local;
 
             var config = ConfigurationManager.OpenExeConfiguration(ConfigurationUserLevel.None);
             config.AppSettings.Settings["database"].Value = local ? "local" : "remote";

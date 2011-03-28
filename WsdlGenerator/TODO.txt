@@ -19,15 +19,18 @@
 * Check updates after changing database.
 * Error list for caught and uncaught exceptions.
 * List of services, with current condition: warnings for services which might have changes.
+* Using custom excel file resets revision to 0.
 
 = KNOWN BUGS =
 * Fast clicking between Update & Cancel results in different exceptions.
 * COM objects when loading services.
+* Cannot open local excel file.
 
 = DONE =
 
 _28.03.2011_
 * (BUG) Excel closes much quicker when setting all references to null after cleanup.
+* Custom excel file only available for local use.
 
 _27.03.2011_
 * Selection between remote and local database.
